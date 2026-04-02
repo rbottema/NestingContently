@@ -1,3 +1,4 @@
+using Umbraco.Cms.Core.DeliveryApi;
 using Umbraco.Cms.Core.Logging;
 using Umbraco.Cms.Core.Models.Blocks;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -10,12 +11,20 @@ namespace NestingContently.Umbraco.Editor;
 
 public class NestingContentlyBlockGridPropertyValueConverter : BlockGridPropertyValueConverter
 {
+    private readonly IPublishedValueFallback _publishedValueFallback;
+
     public NestingContentlyBlockGridPropertyValueConverter(
-        IProfilingLogger logger,
+        IProfilingLogger proflog,
         BlockEditorConverter blockConverter,
-        IJsonSerializer jsonSerializer)
-        : base(logger, blockConverter, jsonSerializer)
+        IJsonSerializer jsonSerializer,
+        IApiElementBuilder apiElementBuilder,
+        BlockGridPropertyValueConstructorCache constructorCache,
+        IVariationContextAccessor variationContextAccessor,
+        BlockEditorVarianceHandler blockEditorVarianceHandler,
+        IPublishedValueFallback publishedValueFallback)
+        : base(proflog, blockConverter, jsonSerializer, apiElementBuilder, constructorCache, variationContextAccessor, blockEditorVarianceHandler)
     {
+        _publishedValueFallback = publishedValueFallback;
     }
 
     public override object? ConvertIntermediateToObject(
@@ -32,24 +41,24 @@ public class NestingContentlyBlockGridPropertyValueConverter : BlockGridProperty
             return null;
         }
 
-        var blockGridItems = model.Where(i => i.Settings?.IsVisible() ?? i.Content.IsVisible()).ToList();
+        var blockGridItems = model.Where(i => i.Settings?.IsVisible(_publishedValueFallback) ?? i.Content.IsVisible(_publishedValueFallback)).ToList();
 
-        RemoveHiddenAreas(blockGridItems);
+        RemoveHiddenAreas(blockGridItems, _publishedValueFallback);
 
         return new BlockGridModel(blockGridItems, model.GridColumns);
 
-        static void RemoveHiddenAreas(IEnumerable<BlockGridItem> blockGridItems)
+        static void RemoveHiddenAreas(IEnumerable<BlockGridItem> blockGridItems, IPublishedValueFallback publishedValueFallback)
         {
             foreach (BlockGridItem? blockGridItem in blockGridItems)
             {
                 List<BlockGridArea> collectedAreas = new();
                 foreach (BlockGridArea area in blockGridItem.Areas)
                 {
-                    IEnumerable<BlockGridItem> collectedItems = area.Where(x => x.Settings?.IsVisible() ?? x.Content.IsVisible());
+                    IEnumerable<BlockGridItem> collectedItems = area.Where(x => x.Settings?.IsVisible(publishedValueFallback) ?? x.Content.IsVisible(publishedValueFallback));
 
                     if (collectedItems.Any())
                     {
-                        RemoveHiddenAreas(collectedItems);
+                        RemoveHiddenAreas(collectedItems, publishedValueFallback);
                         collectedAreas.Add(new(collectedItems.ToList(), area.Alias, area.RowSpan, area.ColumnSpan));
                     }
                 }
