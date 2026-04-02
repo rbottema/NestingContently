@@ -36,6 +36,8 @@ dotnet run --project examples/NestingContently.TestSite
 
 On first run, Umbraco shows a setup wizard. Use SQLite (zero config). Create an admin account (e.g. `admin@test.local` / `Password1234!`).
 
+> **Note — starter content:** The test site uses the **Clean** starter kit (v7.x for Umbraco 17). This is a different major version from what was previously installed (v3.x for Umbraco 12), so the document types, templates, and demo content will look different from any earlier test runs. If you have a leftover SQLite database from a previous run, delete it (`examples/NestingContently.TestSite/umbraco/Data/Umbraco.sqlite.db`) before starting so the new schema installs cleanly.
+
 ---
 
 ## Step 3 — Confirm extensions are registered
