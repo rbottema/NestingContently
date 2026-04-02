@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../umbraco-package-schema.json",
+  "id": "NestingContently.Umbraco",
+  "name": "Nesting Contently",
+  "allowTelemetry": true,
+  "extensions": [
+    {
+      "type": "blockEditorCustomView",
+      "alias": "NestingContently.BlockEditorCustomView.List",
+      "name": "Nesting Contently Block List View",
+      "element": "/App_Plugins/NestingContently/nesting-contently.js",
+      "elementName": "nc-block-list-toggle",
+      "forBlockEditor": "block-list",
+      "weight": -100
+    },
+    {
+      "type": "blockEditorCustomView",
+      "alias": "NestingContently.BlockEditorCustomView.Grid",
+      "name": "Nesting Contently Block Grid View",
+      "element": "/App_Plugins/NestingContently/nesting-contently.js",
+      "elementName": "nc-block-grid-toggle",
+      "forBlockEditor": "block-grid",
+      "weight": -100
+    }
+  ]
+}

@@ -13,4 +13,6 @@
     <PackageReference Include="Umbraco.Cms.Infrastructure" Version="17.3.0" />
   </ItemGroup>
 
+  <Import Project="build\Microsoft.AspNetCore.ClientAssets.targets" />
+
 </Project>

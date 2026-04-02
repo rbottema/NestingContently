@@ -1,0 +1,15 @@
+{
+  "name": "nesting-contently",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch"
+  },
+  "devDependencies": {
+    "@umbraco-cms/backoffice": "17.3.0",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.0"
+  }
+}
