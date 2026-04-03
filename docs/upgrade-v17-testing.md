@@ -1,4 +1,9 @@
-# Testing Checklist — Umbraco 17 Upgrade
+---
+title: Testing Checklist — Umbraco 17 Upgrade
+description: Step-by-step manual testing checklist for verifying NestingContently on Umbraco 17.
+ms.date: 2025-06-01
+ms.topic: how-to
+---
 
 Branch: `v17/dev` · See [`upgrade-v17-overview.md`](./upgrade-v17-overview.md) for what changed and why.
 
@@ -34,9 +39,13 @@ dotnet build src/NestingContently.Umbraco/NestingContently.Umbraco.csproj
 dotnet run --project examples/NestingContently.TestSite
 ```
 
-On first run, Umbraco shows a setup wizard. Use SQLite (zero config). Create an admin account (e.g. `admin@test.local` / `Password1234!`).
+Umbraco installs unattended on first run — no setup wizard appears. Admin credentials:
 
-> **Note — starter content:** The test site uses the **Clean** starter kit (v7.x for Umbraco 17). This is a different major version from what was previously installed (v3.x for Umbraco 12), so the document types, templates, and demo content will look different from any earlier test runs. If you have a leftover SQLite database from a previous run, delete it (`examples/NestingContently.TestSite/umbraco/Data/Umbraco.sqlite.db`) before starting so the new schema installs cleanly.
+- URL: `https://localhost:44365/umbraco`
+- Email: `test@test.test`
+- Password: `test@test.test`
+
+> **Note — reset:** To start fresh, stop the site and delete `examples/NestingContently.TestSite/umbraco/Data/Umbraco.sqlite.db`, then run again. Umbraco reinstalls automatically.
 
 ---
 
@@ -194,5 +203,7 @@ Delete the `App_Plugins/TestCustomView/` folder and restart — toggle buttons r
 | `nesting-contently.js` returns 404 | Vite build didn't run | Run `npm run build` in `Client/`; verify `outDir: '../wwwroot'` in `vite.config.ts` |
 | Toggle clicks do nothing | `UMB_BLOCK_ENTRY_CONTEXT` not resolved | Check browser console — look for context token errors |
 | Hidden blocks still render on frontend | Value converter not running | Confirm `NestingContentlyBlockListPropertyValueConverter` is registered; check it overrides `ConvertIntermediateToObject` |
-| Umbraco won't start | Database schema mismatch from old v12 DB | Delete `examples/NestingContently.TestSite/umbraco/Data/Umbraco.sqlite.db` and restart |
+| Umbraco won't start | Database schema mismatch or stale install | Delete `examples/NestingContently.TestSite/umbraco/Data/Umbraco.sqlite.db` and restart; Umbraco reinstalls automatically |
 | Build error: `npm ci` lock file mismatch | `package-lock.json` out of sync | The targets file uses `npm install`, not `npm ci` — no action needed; if you changed `package.json` manually, run `npm install` in `Client/` first |
+| `DirectoryNotFoundException: wwwroot/media/` on startup | Media folder missing | Create `examples/NestingContently.TestSite/wwwroot/media/` as an empty directory |
+| `InMemoryAuto requires Umbraco.Cms.DevelopmentMode.Backoffice` on startup | Wrong ModelsMode configured | Confirm `ModelsMode: SourceCodeAuto` is set in `appsettings.Development.json`; the `DevelopmentMode.Backoffice` package is not referenced in this repo due to a Roslyn version conflict |
