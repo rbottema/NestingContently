@@ -461,6 +461,9 @@ $RECYCLE.BIN/
 appsettings-schema.json
 appsettings-schema.*.json
 
+# JSON schema file for umbraco-package.json
+umbraco-package-schema.json
+
 # Packages created from the backoffice (package.xml/package.zip)
 /umbraco/Data/CreatedPackages/
 
@@ -474,6 +477,9 @@ appsettings-schema.*.json
 
 # Log files
 /umbraco/Logs/
+
+# Generated ModelsBuilder classes
+/umbraco/models/
 
 # Media files
 /wwwroot/media/
