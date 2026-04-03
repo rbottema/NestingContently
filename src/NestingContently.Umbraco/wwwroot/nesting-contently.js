@@ -1,43 +1,43 @@
-var k = (e) => {
-  throw TypeError(e);
+var k = (s) => {
+  throw TypeError(s);
 };
-var _ = (e, i, t) => i.has(e) || k("Cannot " + t);
-var b = (e, i, t) => (_(e, i, "read from private field"), t ? t.call(e) : i.get(e)), g = (e, i, t) => i.has(e) ? k("Cannot add the same private member more than once") : i instanceof WeakSet ? i.add(e) : i.set(e, t), d = (e, i, t, n) => (_(e, i, "write to private field"), n ? n.call(e, t) : i.set(e, t), t), y = (e, i, t) => (_(e, i, "access private method"), t);
-import { html as v, css as C, property as p, state as w, customElement as T } from "@umbraco-cms/backoffice/external/lit";
+var _ = (s, n, e) => n.has(s) || k("Cannot " + e);
+var c = (s, n, e) => (_(s, n, "read from private field"), e ? e.call(s) : n.get(s)), y = (s, n, e) => n.has(s) ? k("Cannot add the same private member more than once") : n instanceof WeakSet ? n.add(s) : n.set(s, e), g = (s, n, e, t) => (_(s, n, "write to private field"), t ? t.call(s, e) : n.set(s, e), e), h = (s, n, e) => (_(s, n, "access private method"), e);
+import { html as m, css as x, property as b, state as C, customElement as O } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement as E } from "@umbraco-cms/backoffice/lit-element";
-import { UMB_BLOCK_ENTRY_CONTEXT as N } from "@umbraco-cms/backoffice/block";
-var O = Object.defineProperty, l = (e, i, t, n) => {
-  for (var s = void 0, o = e.length - 1, a; o >= 0; o--)
-    (a = e[o]) && (s = a(i, t, s) || s);
-  return s && O(i, t, s), s;
-}, c, u, h, x, m, f;
-const $ = class $ extends E {
+import { UMB_BLOCK_ENTRY_CONTEXT as D } from "@umbraco-cms/backoffice/block";
+var B = Object.defineProperty, d = (s, n, e, t) => {
+  for (var i = void 0, o = s.length - 1, l; o >= 0; o--)
+    (l = s[o]) && (i = l(n, e, i) || i);
+  return i && B(n, e, i), i;
+}, u, p, r, T, H, N, $, S, v;
+const P = class P extends E {
   constructor() {
     super();
-    g(this, h);
-    g(this, c);
-    g(this, u);
-    g(this, f);
-    this._isHidden = !1, this._hasToggleProperty = !1, d(this, u, !1), d(this, f, () => {
-      if (!b(this, c) || !this._hasToggleProperty) return;
-      const t = this._isHidden ? "0" : "1";
-      b(this, u) ? b(this, c).setSettingsPropertyValue("umbracoNaviHide", t) : b(this, c).setContentPropertyValue("umbracoNaviHide", t);
-    }), this.consumeContext(N, (t) => {
-      d(this, c, t), y(this, h, x).call(this, t);
+    y(this, r);
+    y(this, u);
+    y(this, p);
+    y(this, v);
+    this._isHidden = !1, this._hasToggleProperty = !1, g(this, p, !1), g(this, v, (e) => {
+      if (e.stopPropagation(), !c(this, u) || !this._hasToggleProperty) return;
+      const t = !this._isHidden, i = t ? "1" : "0";
+      h(this, r, S).call(this, i), this._isHidden = t;
+    }), this.consumeContext(D, (e) => {
+      g(this, u, e), h(this, r, T).call(this, e);
     });
   }
   render() {
-    return v`
+    return m`
       <div class="nc-wrapper${this._isHidden ? " is-hidden" : ""}">
         ${this.renderInnerBlock()}
-        ${this._hasToggleProperty ? v`
+        ${this._hasToggleProperty ? m`
               <uui-button
                 compact
                 look="secondary"
                 class="nc-toggle-btn"
                 label=${this._isHidden ? "Enable block" : "Disable block"}
                 title=${this._isHidden ? "Enable block" : "Disable block"}
-                @click=${b(this, f)}
+                @click=${c(this, v)}
               >
                 <uui-icon
                   name="icon-power"
@@ -49,35 +49,80 @@ const $ = class $ extends E {
     `;
   }
 };
-c = new WeakMap(), u = new WeakMap(), h = new WeakSet(), x = async function(t) {
+u = new WeakMap(), p = new WeakMap(), r = new WeakSet(), T = async function(e) {
   this.observe(
-    t.settingsElementTypeKey,
-    async (n) => {
-      if (n !== null)
-        if (n) {
-          const s = await t.settingsValues();
+    e.settingsElementTypeKey,
+    async (t) => {
+      if (t !== null)
+        if (t) {
+          const i = await e.settingsValues();
           this.observe(
-            s,
+            i,
             async (o) => {
-              o !== void 0 && ("umbracoNaviHide" in o ? (d(this, u, !0), this._hasToggleProperty = !0, this._isHidden = o.umbracoNaviHide === "1") : this._hasToggleProperty || await y(this, h, m).call(this, t));
+              if (o !== void 0)
+                if ("umbracoNaviHide" in o) {
+                  g(this, p, !0), this._hasToggleProperty = !0;
+                  const l = await e.settingsPropertyValueByAlias("umbracoNaviHide");
+                  this.observe(
+                    l,
+                    (f) => h(this, r, $).call(this, f),
+                    "observeSettingsHideValue"
+                  );
+                } else this._hasToggleProperty || await h(this, r, H).call(this, e);
             },
             "observeSettingsVals"
           );
         } else
-          await y(this, h, m).call(this, t);
+          await h(this, r, H).call(this, e);
     },
     "observeSettingsKey"
   );
-}, m = async function(t) {
-  const n = await t.contentValues();
+}, H = async function(e) {
+  const t = await e.contentValues();
   this.observe(
-    n,
-    (s) => {
-      s !== void 0 && "umbracoNaviHide" in s && (d(this, u, !1), this._hasToggleProperty = !0, this._isHidden = s.umbracoNaviHide === "1");
+    t,
+    (i) => {
+      i !== void 0 && "umbracoNaviHide" in i && (g(this, p, !1), this._hasToggleProperty = !0, h(this, r, N).call(this, e));
     },
     "observeContentVals"
   );
-}, f = new WeakMap(), $.styles = C`
+}, N = async function(e) {
+  const t = await e.contentPropertyValueByAlias("umbracoNaviHide");
+  this.observe(
+    t,
+    (i) => h(this, r, $).call(this, i),
+    "observeContentHideValue"
+  );
+}, $ = function(e) {
+  if (typeof e == "boolean") {
+    this._isHidden = e;
+    return;
+  }
+  if (typeof e == "number") {
+    this._isHidden = e === 1;
+    return;
+  }
+  if (typeof e == "string") {
+    const t = e.trim().toLowerCase();
+    this._isHidden = t === "1" || t === "true";
+    return;
+  }
+  this._isHidden = !1;
+}, S = function(e) {
+  if (!c(this, u))
+    return;
+  const t = c(this, u)._manager, i = c(this, p) ? c(this, u).getSettings() : c(this, u).getContent();
+  if (!i)
+    return;
+  const o = i.values.map((f) => f.alias !== "umbracoNaviHide" ? f : {
+    ...f,
+    value: e
+  }), l = {
+    ...i,
+    values: o
+  };
+  c(this, p) ? t != null && t.setOneSettings ? t.setOneSettings(l) : c(this, u).setSettingsPropertyValue("umbracoNaviHide", e) : t != null && t.setOneContent ? t.setOneContent(l) : c(this, u).setContentPropertyValue("umbracoNaviHide", e);
+}, v = new WeakMap(), P.styles = x`
     .nc-wrapper {
       position: relative;
       display: block;
@@ -87,47 +132,50 @@ c = new WeakMap(), u = new WeakMap(), h = new WeakSet(), x = async function(t) {
     }
     .nc-toggle-btn {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      z-index: 1;
+      bottom: 4px;
+      left: 4px;
+      z-index: 2;
+      pointer-events: auto;
+
+      /* TODO: revisit final placement once we can safely coordinate with the Umbraco action bar layout. */
     }
   `;
-let r = $;
-l([
-  p({ attribute: !1 })
-], r.prototype, "content");
-l([
-  p({ attribute: !1 })
-], r.prototype, "settings");
-l([
-  p({ type: String })
-], r.prototype, "label");
-l([
-  p({ type: String })
-], r.prototype, "icon");
-l([
-  p({ type: Number, attribute: !1 })
-], r.prototype, "index");
-l([
-  p({ type: Boolean })
-], r.prototype, "unpublished");
-l([
-  p({ attribute: !1 })
-], r.prototype, "config");
-l([
-  w()
-], r.prototype, "_isHidden");
-l([
-  w()
-], r.prototype, "_hasToggleProperty");
-var V = Object.getOwnPropertyDescriptor, D = (e, i, t, n) => {
-  for (var s = n > 1 ? void 0 : n ? V(i, t) : i, o = e.length - 1, a; o >= 0; o--)
-    (a = e[o]) && (s = a(s) || s);
-  return s;
+let a = P;
+d([
+  b({ attribute: !1 })
+], a.prototype, "content");
+d([
+  b({ attribute: !1 })
+], a.prototype, "settings");
+d([
+  b({ type: String })
+], a.prototype, "label");
+d([
+  b({ type: String })
+], a.prototype, "icon");
+d([
+  b({ type: Number, attribute: !1 })
+], a.prototype, "index");
+d([
+  b({ type: Boolean })
+], a.prototype, "unpublished");
+d([
+  b({ attribute: !1 })
+], a.prototype, "config");
+d([
+  C()
+], a.prototype, "_isHidden");
+d([
+  C()
+], a.prototype, "_hasToggleProperty");
+var L = Object.getOwnPropertyDescriptor, j = (s, n, e, t) => {
+  for (var i = t > 1 ? void 0 : t ? L(n, e) : n, o = s.length - 1, l; o >= 0; o--)
+    (l = s[o]) && (i = l(i) || i);
+  return i;
 };
-let H = class extends r {
+let V = class extends a {
   renderInnerBlock() {
-    return v`
+    return m`
       <umb-ref-list-block
         .label=${this.label ?? ""}
         .icon=${this.icon}
@@ -140,17 +188,17 @@ let H = class extends r {
     `;
   }
 };
-H = D([
-  T("nc-block-list-toggle")
-], H);
-var S = Object.getOwnPropertyDescriptor, B = (e, i, t, n) => {
-  for (var s = n > 1 ? void 0 : n ? S(i, t) : i, o = e.length - 1, a; o >= 0; o--)
-    (a = e[o]) && (s = a(s) || s);
-  return s;
+V = j([
+  O("nc-block-list-toggle")
+], V);
+var I = Object.getOwnPropertyDescriptor, M = (s, n, e, t) => {
+  for (var i = t > 1 ? void 0 : t ? I(n, e) : n, o = s.length - 1, l; o >= 0; o--)
+    (l = s[o]) && (i = l(i) || i);
+  return i;
 };
-let P = class extends r {
+let w = class extends a {
   renderInnerBlock() {
-    return v`
+    return m`
       <umb-block-grid-block
         .label=${this.label ?? ""}
         .icon=${this.icon}
@@ -163,7 +211,7 @@ let P = class extends r {
     `;
   }
 };
-P = B([
-  T("nc-block-grid-toggle")
-], P);
+w = M([
+  O("nc-block-grid-toggle")
+], w);
 //# sourceMappingURL=nesting-contently.js.map

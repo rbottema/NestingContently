@@ -1,0 +1,7 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core.Models.Blocks
+@{ var blocks = Model.Value<BlockListModel>("blocks"); }
+@foreach (var block in blocks ?? Enumerable.Empty<BlockListItem>())
+{
+	<div>@block.Content?.Value("heading")</div>
+}

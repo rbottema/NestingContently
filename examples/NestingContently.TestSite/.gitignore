@@ -478,5 +478,8 @@ umbraco-package-schema.json
 # Log files
 /umbraco/Logs/
 
+# Generated ModelsBuilder classes
+/umbraco/models/
+
 # Media files
 /wwwroot/media/

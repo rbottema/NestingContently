@@ -59,7 +59,12 @@ export abstract class NcBlockToggleBase
               if ('umbracoNaviHide' in vals) {
                 this.#useSettings = true;
                 this._hasToggleProperty = true;
-                this._isHidden = vals['umbracoNaviHide'] === '1';
+                const hiddenValue = await ctx.settingsPropertyValueByAlias('umbracoNaviHide');
+                this.observe(
+                  hiddenValue,
+                  (value) => this.#setHiddenFromValue(value),
+                  'observeSettingsHideValue',
+                );
               } else if (!this._hasToggleProperty) {
                 // umbracoNaviHide not on settings — fall back to checking content
                 await this.#observeContent(ctx);
@@ -85,21 +90,112 @@ export abstract class NcBlockToggleBase
         if ('umbracoNaviHide' in vals) {
           this.#useSettings = false;
           this._hasToggleProperty = true;
-          this._isHidden = vals['umbracoNaviHide'] === '1';
+          this.#observeContentHiddenValue(ctx);
         }
       },
       'observeContentVals',
     );
   }
 
-  readonly #toggle = () => {
-    if (!this.#blockEntryContext || !this._hasToggleProperty) return;
-    const newVal = this._isHidden ? '0' : '1';
-    if (this.#useSettings) {
-      this.#blockEntryContext.setSettingsPropertyValue('umbracoNaviHide', newVal);
-    } else {
-      this.#blockEntryContext.setContentPropertyValue('umbracoNaviHide', newVal);
+  async #observeContentHiddenValue(ctx: typeof UMB_BLOCK_ENTRY_CONTEXT.TYPE) {
+    const hiddenValue = await ctx.contentPropertyValueByAlias('umbracoNaviHide');
+    this.observe(
+      hiddenValue,
+      (value) => this.#setHiddenFromValue(value),
+      'observeContentHideValue',
+    );
+  }
+
+  #setHiddenFromValue(value: unknown) {
+    if (typeof value === 'boolean') {
+      this._isHidden = value;
+      return;
     }
+
+    if (typeof value === 'number') {
+      this._isHidden = value === 1;
+      return;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      this._isHidden = normalized === '1' || normalized === 'true';
+      return;
+    }
+
+    this._isHidden = false;
+  }
+
+  #persistHideValue(newVal: string) {
+    if (!this.#blockEntryContext) {
+      return;
+    }
+
+    const manager = (this.#blockEntryContext as unknown as {
+      _manager?: {
+        setOneContent?: (content: {
+          key: string;
+          contentTypeKey: string;
+          values: Array<{ alias: string; value: unknown; culture: string | null; segment: string | null }>;
+        }) => void;
+        setOneSettings?: (settings: {
+          key: string;
+          contentTypeKey: string;
+          values: Array<{ alias: string; value: unknown; culture: string | null; segment: string | null }>;
+        }) => void;
+      };
+    })._manager;
+
+    const currentModel = this.#useSettings
+      ? this.#blockEntryContext.getSettings()
+      : this.#blockEntryContext.getContent();
+
+    if (!currentModel) {
+      return;
+    }
+
+    const updatedValues = currentModel.values.map((entry) => {
+      if (entry.alias !== 'umbracoNaviHide') {
+        return entry;
+      }
+
+      return {
+        ...entry,
+        value: newVal,
+      };
+    });
+
+    const updatedModel = {
+      ...currentModel,
+      values: updatedValues,
+    };
+
+    if (this.#useSettings) {
+      if (manager?.setOneSettings) {
+        manager.setOneSettings(updatedModel);
+      } else {
+        this.#blockEntryContext.setSettingsPropertyValue('umbracoNaviHide', newVal);
+      }
+    } else {
+      if (manager?.setOneContent) {
+        manager.setOneContent(updatedModel);
+      } else {
+        this.#blockEntryContext.setContentPropertyValue('umbracoNaviHide', newVal);
+      }
+    }
+  }
+
+  readonly #toggle = (event: Event) => {
+    event.stopPropagation();
+
+    if (!this.#blockEntryContext || !this._hasToggleProperty) return;
+    const nextHidden = !this._isHidden;
+    const newVal = nextHidden ? '1' : '0';
+
+    this.#persistHideValue(newVal);
+
+    // Apply visual feedback immediately; observer syncs with stored value afterwards.
+    this._isHidden = nextHidden;
   };
 
   /** Subclasses render the default block representation (list or grid). */
@@ -142,9 +238,12 @@ export abstract class NcBlockToggleBase
     }
     .nc-toggle-btn {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      z-index: 1;
+      bottom: 4px;
+      left: 4px;
+      z-index: 2;
+      pointer-events: auto;
+
+      /* TODO: revisit final placement once we can safely coordinate with the Umbraco action bar layout. */
     }
   `;
 }
